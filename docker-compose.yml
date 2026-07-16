@@ -1,0 +1,33 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rust_admin
+      POSTGRES_USER: rust_admin
+      POSTGRES_PASSWORD: rust_admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql://rust_admin:rust_admin@postgres:5432/rust_admin?schema=public
+      PORT: 3001
+      JWT_SECRET: change-me-in-production
+      RCON_ENCRYPTION_KEY: change-me-in-production
+      PUBLIC_BASE_URL: http://localhost:3001
+      NODE_ENV: development
+    depends_on:
+      - postgres
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+volumes:
+  postgres-data:
